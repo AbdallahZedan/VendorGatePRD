@@ -1,4 +1,5 @@
 const { validationResult } = require('express-validator');
+const i18n = require('../middleware/i18n'); // update language
 const fileType = require('file-type');
 
 const Complaint = require('../model/complaint');
@@ -6,9 +7,9 @@ const Complaint = require('../model/complaint');
 exports.postComplaint = (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
@@ -92,7 +93,7 @@ async function postComplaintReq(req, res, next) {
 
     } catch (error) {
         res.status(500).json({
-            message: "An error occurred while processing the complaint",
+            message: i18n.t("An error occurred while processing the complaint", req), // update language
             error: error.message
         });
     }
@@ -108,7 +109,7 @@ async function getRegions(req, res, next) {
         
             let statusCode = (regionListResponse && regionListResponse.status) || 500;
             return res.status(statusCode).json({
-                message: "An error occured while retriving the regions"
+                message: i18n.t("An error occured while retriving the regions", req) // update language
             });
         }
 
@@ -123,7 +124,7 @@ async function getRegions(req, res, next) {
 
     } catch (error) {
         return res.status(500).json({
-            message: "Unexpected error occurred",
+            message: i18n.t("Unexpected error occurred", req), // update language
             error: error.message
         });
     }

@@ -4,7 +4,7 @@ const config = require('./config');
 //----------------------------------------------- class Lookup
 module.exports = class Lookup {
     //----------------------------------------------- Get Country
-    static getCountry(language) {
+    static getCountry(language, acceptLanguage = 'ar') { // update language
         // const xcrf = "X-Requested-With"
         return axios({
             method: "GET",
@@ -14,13 +14,14 @@ module.exports = class Lookup {
                 password: config.cpiPassword
             },
             headers: {
+                'accept-language': acceptLanguage, // update language
                 url: config.lookCountryUrl,
                 query: `sap-client=${config.sapClient}&$filter=Spras eq '${language}'&$format=json`
             }
         });
     }
     //----------------------------------------------- Get Region
-    static getRegion(regionData) {
+    static getRegion(regionData, acceptLanguage = 'ar') { // update language
 
         return axios({
             method: "GET",
@@ -30,13 +31,14 @@ module.exports = class Lookup {
                 password: config.cpiPassword
             },
             headers: {
+                'accept-language': acceptLanguage, // update language
                 url: config.lookRegionUrl,
                 query: `sap-client=${config.sapClient}&$filter=Spras eq '${regionData.Language}' and Country eq '${regionData.Country}'&$format=json`
             }
         });
     }
     //----------------------------------------------- Get Language
-    static getLanguage(language) {
+    static getLanguage(language, acceptLanguage = 'ar') { // update language
         // const xcrf = "X-Requested-With"
         return axios({
             method: "GET",
@@ -46,13 +48,14 @@ module.exports = class Lookup {
                 password: config.cpiPassword
             },
             headers: {
+                'accept-language': acceptLanguage, // update language
                 url: config.lookLanguageUrl,
                 query: `sap-client=${config.sapClient}&$filter=Spras eq '${language}'&$format=json`
             }
         });
     }
     //----------------------------------------------- Get Requesting Department
-    static getReqDep(language) {
+    static getReqDep(language, acceptLanguage = 'ar') { // update language
         // const xcrf = "X-Requested-With"
         return axios({
             method: "GET",
@@ -62,6 +65,7 @@ module.exports = class Lookup {
                 password: config.cpiPassword
             },
             headers: {
+                'accept-language': acceptLanguage, // update language
                 url: config.lookReqDepUrl,
                 query: `sap-client=${config.sapClient}&$filter=Spras eq '${language}'&$format=json`
             }

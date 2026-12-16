@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const i18n = require('../middleware/i18n'); // update language
 var convert = require('xml-js');
 const { validationResult } = require('express-validator');
 // const { fileTypeFromBuffer } = require('file-type');
@@ -19,14 +20,14 @@ function removeNullUndefinedWithReduce(obj) {
     }, {});
 }
 
-async function checkDocumentType(document) {
+async function checkDocumentType(document, req) { // update language
     const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
     const extensions = ['jpg', 'jpeg', 'png', 'pdf'];
 
     const { DocumentName, DocumentBase64 } = document;
 
     if (!DocumentName || !DocumentBase64) {
-        return { valid: false, message: 'Invalid input: DocumentName or DocumentBase64 is missing' };
+        return { valid: false, message: i18n.t('Invalid input: DocumentName or DocumentBase64 is missing', req) }; // update language
     }
 
     // Decode Base64 to a Buffer
@@ -37,26 +38,26 @@ async function checkDocumentType(document) {
         const fileInfo = await fileType.fromBuffer(buffer);
 
         if (!fileInfo) {
-            return { valid: false, message: 'Unable to detect file type from Base64' };
+            return { valid: false, message: i18n.t('Unable to detect file type from Base64', req) }; // update language
         }
 
         const { mime, ext } = fileInfo;
 
         // Check if the detected MIME type is allowed
         if (!allowedMimeTypes.includes(mime)) {
-            return { valid: false, message: `File type not allowed. Detected type: ${mime}` };
+            return { valid: false, message: i18n.t('File type not allowed. Detected type: {0}', req, mime) }; // update language
         }
 
         // Additional validation by file extension
         const documentExtension = DocumentName.split('.').pop().toLowerCase();
         if (!extensions.includes(documentExtension)) {
-            return { valid: false, message: `File extension not allowed. Detected extension: ${documentExtension}` };
+            return { valid: false, message: i18n.t('File extension not allowed. Detected extension: {0}', req, documentExtension) }; // update language
         }
 
         return { valid: true, message: 'File type is valid', detectedMimeType: mime, detectedExtension: ext };
 
     } catch (error) {
-        return { valid: false, message: `Error occurred during file type validation: ${error.message}` };
+        return { valid: false, message: i18n.t('Error occurred during file type validation: {0}', req, error.message) }; // update language
     }
 }
 //-----------------------------------------------postSignupData
@@ -65,12 +66,13 @@ exports.postSignupData = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
     let vendorData = { ...req.body };
 
 
@@ -96,7 +98,7 @@ exports.postSignupData = (req, res, next) => {
         vendorData.AttaId = buffer.toString('hex');
         // console.log(vendorData.AttaId);
 
-        Vendor.postVendor(vendorData)
+        Vendor.postVendor(vendorData, acceptLanguage) // update language
             .then(response => {
                 // if (response.status === 201) {
                 res.status(response.status).json(
@@ -118,12 +120,13 @@ exports.postSignupAtta = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
     // let vendorAtta = { ...req.body };
 
     let vendorAtta = {
@@ -149,7 +152,7 @@ exports.postSignupAtta = (req, res, next) => {
     //     error.statusCode = 400;
     //     throw error;
     // }
-    checkDocumentType(vendorAtta)
+    checkDocumentType(vendorAtta, req) // update language
         .then(extValidator => { //
             if (!extValidator.valid) {
                 const error = new Error(extValidator.message);
@@ -157,7 +160,7 @@ exports.postSignupAtta = (req, res, next) => {
                 throw error;
             }
             else {
-                return Vendor.postVendorAttachment(vendorAtta)
+                return Vendor.postVendorAttachment(vendorAtta, acceptLanguage) // update language
             }
         }) //
         .then(response => {
@@ -180,7 +183,8 @@ exports.getVendorData = (req, res, next) => {
 
     // res.status(200).json({ TaxRegNo: req.TaxRegNo });
 
-    Vendor.getVendorData(req.TaxRegNo)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Vendor.getVendorData(req.TaxRegNo, acceptLanguage) // update language
         .then(response => {
             if (response?.data?.d?.__metadata) {
                 delete response.data.d.__metadata;
@@ -225,7 +229,8 @@ exports.getVendorAttachment = (req, res, next) => {
 
     // console.log(`attachment data: ${attaData}`);
 
-    Vendor.getVendorAttachment(attaData)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Vendor.getVendorAttachment(attaData, acceptLanguage) // update language
         .then(response => {
 
             if (response?.data?.d?.__metadata) {
@@ -248,12 +253,13 @@ exports.putVendorData = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
     let vendorData = { ...req.body };
 
     vendorData = removeNullUndefinedWithReduce(vendorData);
@@ -265,7 +271,7 @@ exports.putVendorData = (req, res, next) => {
         }
         vendorData.AttaId = buffer.toString('hex');
 
-        Vendor.putVendor(vendorData)
+        Vendor.putVendor(vendorData, acceptLanguage) // update language
             .then(response => {
                 // if (response.status === 201) {
                 res.status(response.status).json(
@@ -289,12 +295,13 @@ exports.putVendorAttachment = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
     // let vendorAtta = { ...req.body };
 
     let vendorAtta = {
@@ -328,7 +335,7 @@ exports.putVendorAttachment = (req, res, next) => {
             vendorAtta.AttaId = buffer.toString('hex');
         }
 
-        checkDocumentType(vendorAtta)
+        checkDocumentType(vendorAtta, req) // update language
             .then(extValidator => {
                 if (!extValidator.valid) {
                     const error = new Error(extValidator.message);
@@ -336,7 +343,7 @@ exports.putVendorAttachment = (req, res, next) => {
                     throw error;
                 }
                 else {
-                    return Vendor.putVendorAttachment(vendorAtta)
+                    return Vendor.putVendorAttachment(vendorAtta, acceptLanguage) // update language
                 }
             })
             .then(response => {

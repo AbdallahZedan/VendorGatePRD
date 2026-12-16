@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const i18n = require('../middleware/i18n'); // update language
 var convert = require('xml-js');
 const { validationResult } = require('express-validator');
 
@@ -10,7 +11,8 @@ const axiosCatch = require('../middleware/axios-catch');
 
 //-----------------------------------------------getPos
 exports.getPos = (req, res, next) => {
-    Po.getpos(req.Vendor)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Po.getpos(req.Vendor, acceptLanguage) // update language
         .then(response => {
             if (response?.data?.d?.__metadata) {
                 delete response.data.d.__metadata;
@@ -32,9 +34,9 @@ exports.getPo = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
@@ -47,7 +49,8 @@ exports.getPo = (req, res, next) => {
         poData.Ebeln = req.query.Ebeln;
     }
 
-    Po.getpo(poData)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Po.getpo(poData, acceptLanguage) // update language
         .then(response => {
             if (response?.data?.d?.__metadata) {
                 delete response.data.d.__metadata;
@@ -69,9 +72,9 @@ exports.getPoLines = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }    
 
@@ -84,7 +87,8 @@ exports.getPoLines = (req, res, next) => {
         poLinesData.Ebeln = req.query.Ebeln;
     }
 
-    Po.getPoLines(poLinesData)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Po.getPoLines(poLinesData, acceptLanguage) // update language
         .then(response => {
             if (response?.data?.d?.__metadata) {
                 delete response.data.d.__metadata;
@@ -106,9 +110,9 @@ exports.getPoSrv = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
@@ -126,7 +130,8 @@ exports.getPoSrv = (req, res, next) => {
         poSrvData.Ebelp = req.query.Ebelp;
     }
 
-    Po.getPoSrv(poSrvData)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Po.getPoSrv(poSrvData, acceptLanguage) // update language
         .then(response => {
             if (response?.data?.d?.__metadata) {
                 delete response.data.d.__metadata;
@@ -148,9 +153,9 @@ exports.getInvoice = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
@@ -163,7 +168,8 @@ exports.getInvoice = (req, res, next) => {
         invoiceData.Ebeln = req.query.Ebeln;
     }
 
-    Po.getInvoice(invoiceData)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Po.getInvoice(invoiceData, acceptLanguage) // update language
         .then(response => {
             if (response?.data?.d?.__metadata) {
                 delete response.data.d.__metadata;
@@ -185,12 +191,13 @@ exports.postInvoice = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
     let invoiceData = { ...req.body };
 
     crypto.randomBytes(32, (randomBytesErr, buffer) => {
@@ -205,7 +212,7 @@ exports.postInvoice = (req, res, next) => {
             invoiceData.InvNum = invoiceData.InvNum; //.toUpperCase();
         }
 
-        Po.postInvoice(invoiceData)
+        Po.postInvoice(invoiceData, acceptLanguage) // update language
             .then(response => {
                 // if (response.status === 201) {
                 res.status(response.status).json(

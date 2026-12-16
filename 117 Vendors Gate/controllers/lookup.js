@@ -4,6 +4,7 @@
 // var convert = require('xml-js');
 
 const Lookup = require('../model/lookup');
+const i18n = require('../middleware/i18n'); // update language
 const Config = require('../model/config');
 // const { config } = require('process');
 const axiosCatch = require('../middleware/axios-catch');
@@ -15,14 +16,15 @@ exports.getCountry = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
 
-    Lookup.getCountry(req.query.Language)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Lookup.getCountry(req.query.Language, acceptLanguage) // update language
         .then(response => {
             // if (response?.data?.d?.__metadata) {
             //     delete response.data.d.__metadata;
@@ -52,14 +54,15 @@ exports.getRegion = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
 
-    Lookup.getRegion(req.query)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Lookup.getRegion(req.query, acceptLanguage) // update language
         .then(response => {
             res.status(response.status).json(
                 {
@@ -78,14 +81,15 @@ exports.getLanguage = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
 
-    Lookup.getLanguage(req.query.Language)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Lookup.getLanguage(req.query.Language, acceptLanguage) // update language
         .then(response => {
             res.status(response.status).json(
                 {
@@ -103,14 +107,15 @@ exports.getReqDep = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
 
 
-    Lookup.getReqDep(req.query.Language)
+    const acceptLanguage = req.headers['accept-language'] || 'ar'; // update language
+    Lookup.getReqDep(req.query.Language, acceptLanguage) // update language
         .then(response => {
             res.status(response.status).json(
                 {
@@ -130,15 +135,15 @@ exports.getBank = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
     const banks = req?.query?.Banks || req?.body?.Banks;
     const bankl = req?.query?.Bankl || req?.body?.Bankl;
     const banka = req?.query?.Banka || req?.body?.Banka;
-    const acceptLanguage = req.headers['accept-language'] || 'en';
+    const acceptLanguage = req.headers['accept-language'] || 'ar';
     let safeBanka;
     if (banka && helper.isPureArabic(banka))
         safeBanka = encodeURIComponent(banka) || banka;
@@ -164,13 +169,13 @@ exports.getBank = (req, res, next) => {
 exports.getGuaranteeCategory = (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        const error = new Error('validation failed.');
+        const error = new Error(i18n.t('validation failed.', req)); // update language
         error.statusCode = 422;
-        error.data = errors.array();
+        error.data = i18n.validationErrors(errors.array(), req); // update language
         throw error;
     }
     const category = req?.query?.Category || req?.body?.Category;
-    const acceptLanguage = req.headers['accept-language'] || 'en';
+    const acceptLanguage = req.headers['accept-language'] || 'ar';
 
     Lookup.getGuaranteeCategory(category, acceptLanguage)
         .then(response => {
